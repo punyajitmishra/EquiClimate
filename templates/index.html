@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EquiClimate</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Climate allocation simulator</p>
+        <h1>EquiClimate</h1>
+        <p class="lede">Explore how missing or undercounted vulnerability data can shift climate adaptation funding away from communities with the highest true need.</p>
+      </div>
+      <div class="status-pill" id="engineStatus">Engine ready</div>
+    </header>
+
+    <main>
+      <section class="controls-shell" aria-label="Simulation controls">
+        <div class="section-heading">
+          <h2>Scenario Controls</h2>
+          <div class="presets" aria-label="Scenario presets">
+            <button data-preset="none">No bias</button>
+            <button data-preset="moderate">Moderate bias</button>
+            <button data-preset="severe">Severe bias</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <label class="control">
+            <span>Risk weight <output id="aValue">1.00</output></span>
+            <input id="a" type="range" min="0" max="2" step="0.05" value="1">
+          </label>
+          <label class="control">
+            <span>Population weight <output id="bValue">0.000001</output></span>
+            <input id="b" type="range" min="0" max="0.000003" step="0.0000001" value="0.000001">
+          </label>
+          <label class="control">
+            <span>Income offset <output id="cValue">0.000050</output></span>
+            <input id="c" type="range" min="0" max="0.0002" step="0.000005" value="0.00005">
+          </label>
+          <label class="control">
+            <span>Total budget <output id="totalBudgetValue">$10.0M</output></span>
+            <input id="totalBudget" type="range" min="1000000" max="25000000" step="500000" value="10000000">
+          </label>
+          <label class="control">
+            <span>Missing vulnerable risk data <output id="missingPctValue">0%</output></span>
+            <input id="missingPct" type="range" min="0" max="0.5" step="0.01" value="0">
+          </label>
+          <label class="control">
+            <span>Vulnerability undercount factor <output id="undercountFactorValue">1.00</output></span>
+            <input id="undercountFactor" type="range" min="0.7" max="1" step="0.01" value="1">
+          </label>
+        </div>
+      </section>
+
+      <section class="split">
+        <article class="panel chart-panel">
+          <div class="section-heading">
+            <h2>Allocation Comparison</h2>
+            <p>Baseline vs biased allocation by region</p>
+          </div>
+          <div class="chart-wrap chart-tall">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </article>
+
+        <aside class="gap-panel">
+          <div>
+            <p class="eyebrow">Allocation gap</p>
+            <div class="gap-values">
+              <div>
+                <span>Baseline</span>
+                <strong id="baselineGap">0.0%</strong>
+              </div>
+              <div>
+                <span>Biased</span>
+                <strong id="biasedGap">0.0%</strong>
+              </div>
+            </div>
+          </div>
+          <p id="gapInterpretation" class="interpretation">Adjust the sliders to test a scenario.</p>
+        </aside>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>Region Detail</h2>
+          <p>Click a column header to sort</p>
+        </div>
+        <div class="table-wrap">
+          <table id="regionsTable">
+            <thead>
+              <tr>
+                <th data-sort="name">Region</th>
+                <th data-sort="groupLabel">Group</th>
+                <th data-sort="population">Population</th>
+                <th data-sort="riskIndex">Risk</th>
+                <th data-sort="effectiveRisk">Effective risk</th>
+                <th data-sort="incomeProxy">Income</th>
+                <th data-sort="biasedScore">Score</th>
+                <th data-sort="baselineAllocation">Baseline</th>
+                <th data-sort="biasedAllocation">Biased</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sensitivity-grid">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Missing Data Sensitivity</h2>
+            <p>Gap as missing vulnerable risk data rises</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="missingChart"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Undercount Sensitivity</h2>
+            <p>Gap as vulnerable risk is undercounted</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="undercountChart"></canvas>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
